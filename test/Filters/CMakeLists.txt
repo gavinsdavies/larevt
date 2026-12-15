@@ -22,6 +22,14 @@ cet_test(ChannelStatusServiceTest HANDBUILT
   TEST_ARGS --rethrow-all --config ./test_channel_status.fcl
 )
 
+cet_test(ADCFilterAlg_test USE_BOOST_UNIT
+  SOURCE ADCFilterAlg_test.cxx
+  LIBRARIES PRIVATE
+  larevt::Filters
+  larevt::ChannelStatusProvider
+  lardataobj::RawData
+)
+
 cet_test(SimpleChannelStatus_test USE_BOOST_UNIT
   SOURCE SimpleChannelStatus_test.cxx
   LIBRARIES PRIVATE
