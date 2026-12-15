@@ -2,11 +2,13 @@ include(lar::CalibrationDBIServiceBuilders)
 
 cet_make_library(
   SOURCE
+  ADCFilterAlg.cxx
   ChannelFilter.cxx
   SimpleChannelStatus.cpp
   LIBRARIES
   PUBLIC
   larevt::ChannelStatusProvider
+  lardataobj::RawData
   PRIVATE
   larevt::ChannelStatusService
   art::Framework_Services_Registry
@@ -19,6 +21,7 @@ cet_make_library(
 
 cet_build_plugin(ADCFilter art::EDFilter
   LIBRARIES PRIVATE
+  larevt::Filters
   larevt::ChannelStatusService
   larevt::ChannelStatusProvider
   lardataobj::RawData

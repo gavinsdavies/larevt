@@ -6,9 +6,14 @@
 //
 // msoderbe@syr.edu
 //
+// The decision itself is in ADCFilterAlg (framework-free); this module
+// reads the configuration and the RawDigits, looks up the channel status
+// provider and returns the decision.
+//
 ////////////////////////////////////////////////////////////////////////
 
-#include <algorithm>
+#include <string>
+#include <vector>
 
 //Framework Includes
 #include "art/Framework/Core/EDFilter.h"
@@ -19,9 +24,9 @@
 
 //Larsoft Includes
 #include "lardataobj/RawData/RawDigit.h"
-#include "lardataobj/RawData/raw.h"
 #include "larevt/CalibrationDBI/Interface/ChannelStatusProvider.h"
 #include "larevt/CalibrationDBI/Interface/ChannelStatusService.h"
+#include "larevt/Filters/ADCFilterAlg.h"
 
 namespace filter {
 
@@ -33,38 +38,31 @@ namespace filter {
   private:
     bool filter(art::Event& evt);
 
-    std::string fDigitModuleLabel;
-    double fMinADC;
+    // Declaration order fixes the FHiCL lookup order: DigitModuleLabel, then MinADC.
+    std::string const fDigitModuleLabel;
+    ADCFilterConfig const fConfig;
   }; // class ADCFilter
 
   //-------------------------------------------------
-  ADCFilter::ADCFilter(fhicl::ParameterSet const& pset) : EDFilter{pset}
-  {
-    fDigitModuleLabel = pset.get<std::string>("DigitModuleLabel");
-    fMinADC = pset.get<double>("MinADC");
-  }
+  ADCFilter::ADCFilter(fhicl::ParameterSet const& pset)
+    : EDFilter{pset}
+    , fDigitModuleLabel{pset.get<std::string>("DigitModuleLabel")}
+    , fConfig{pset.get<double>("MinADC")}
+  {}
 
   //-------------------------------------------------
   bool ADCFilter::filter(art::Event& evt)
   {
     //Read in raw data
     auto const& rawdigits = evt.getProduct<std::vector<raw::RawDigit>>(fDigitModuleLabel);
+    // Kept here, before the service lookup, as in the original: an event with no
+    // RawDigits fails without touching ChannelStatusService.
     if (!rawdigits.size()) return false;
 
     lariov::ChannelStatusProvider const& channelFilter =
       art::ServiceHandle<lariov::ChannelStatusService const>()->GetProvider();
 
-    // look through the good channels
-    for (const raw::RawDigit& digit : rawdigits) {
-      if (!channelFilter.IsGood(digit.Channel())) continue;
-      //get ADC values after decompressing
-      std::vector<short> rawadc(digit.Samples());
-      raw::Uncompress(digit.ADCs(), rawadc, digit.Compression());
-      short max = *std::max_element(rawadc.begin(), rawadc.end()) - digit.GetPedestal();
-      if (max >= fMinADC) return true; //found one ADC value above threshold, pass filter
-    }
-
-    return false; //didn't find ADC above threshold
+    return passesADCFilter(fConfig, rawdigits, channelFilter);
   }
 
   DEFINE_ART_MODULE(ADCFilter)
