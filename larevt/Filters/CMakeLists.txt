@@ -2,13 +2,11 @@ include(lar::CalibrationDBIServiceBuilders)
 
 cet_make_library(
   SOURCE
-  ADCFilterAlg.cxx
   ChannelFilter.cxx
   SimpleChannelStatus.cpp
   LIBRARIES
   PUBLIC
   larevt::ChannelStatusProvider
-  lardataobj::RawData
   PRIVATE
   larevt::ChannelStatusService
   art::Framework_Services_Registry
@@ -19,9 +17,19 @@ cet_make_library(
   cetlib_except::cetlib_except
 )
 
+# Framework-free decision of ADCFilter: no art, FHiCL or service libraries.
+cet_make_library(LIBRARY_NAME ADCFilterAlg
+  SOURCE
+  ADCFilterAlg.cxx
+  LIBRARIES
+  PUBLIC
+  larevt::ChannelStatusProvider
+  lardataobj::RawData
+)
+
 cet_build_plugin(ADCFilter art::EDFilter
   LIBRARIES PRIVATE
-  larevt::Filters
+  larevt::ADCFilterAlg
   larevt::ChannelStatusService
   larevt::ChannelStatusProvider
   lardataobj::RawData

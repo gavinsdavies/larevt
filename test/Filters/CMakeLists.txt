@@ -25,7 +25,7 @@ cet_test(ChannelStatusServiceTest HANDBUILT
 cet_test(ADCFilterAlg_test USE_BOOST_UNIT
   SOURCE ADCFilterAlg_test.cxx
   LIBRARIES PRIVATE
-  larevt::Filters
+  larevt::ADCFilterAlg
   larevt::ChannelStatusProvider
   lardataobj::RawData
 )
