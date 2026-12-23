@@ -37,8 +37,22 @@ cet_build_plugin(FinalStateParticleFilter art::EDFilter
   canvas::canvas
   ROOT::Hist
 )
+# The selection of LArG4ParticleFilter, in its own library so that it does not link the art framework
+cet_make_library(LIBRARY_NAME larevt_LArG4ParticleFilterAlg
+  SOURCE
+  LArG4ParticleFilterAlg.cxx
+  LIBRARIES
+  PUBLIC
+  larcorealg::Geometry
+  nusimdata::SimulationBase
+  ROOT::Physics
+  PRIVATE
+  larcoreobj::headers
+  canvas::canvas
+)
 cet_build_plugin(LArG4ParticleFilter art::EDFilter
   LIBRARIES PRIVATE
+  larevt::LArG4ParticleFilterAlg
   larcore::Geometry_Geometry_service
   larcoreobj::headers
   nusimdata::SimulationBase
