@@ -29,3 +29,12 @@ cet_test(SimpleChannelStatus_test USE_BOOST_UNIT
   larevt::CalibrationDBI_IOVData
   fhiclcpp::fhiclcpp
 )
+
+cet_test(LArG4ParticleFilterAlg_test USE_BOOST_UNIT
+  SOURCE LArG4ParticleFilterAlg_test.cxx
+  LIBRARIES PRIVATE
+  larevt::LArG4ParticleFilterAlg
+  nusimdata::SimulationBase
+  cetlib_except::cetlib_except
+  ROOT::Physics
+)
